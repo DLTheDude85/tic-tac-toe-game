@@ -1,0 +1,407 @@
+/* =====================================================================
+   TIC TAC TOE - styles
+   Layout is fluid (percentages / min() / clamp()) so it works on phones,
+   tablets and desktops without needing separate layouts.
+   ===================================================================== */
+
+/* ---------- Color palette & shared values ----------
+   Change a color here and it updates everywhere it is used. */
+:root {
+    --bg:             #0b1220;  /* page background */
+    --bg-glow:        #18264a;  /* soft glow behind the card */
+    --surface:        #131c31;  /* the main card */
+    --surface-border: #26324d;  /* thin outlines */
+    --frame:          #0e1527;  /* dark frame around the board */
+    --cell:           #1f2b47;  /* empty square */
+    --cell-hover:     #2c3d63;  /* empty square on hover */
+    --text:           #f1f5f9;  /* main text */
+    --text-muted:     #94a3b8;  /* secondary text */
+
+    --x-fill:         #0284c7;  /* player (X) square */
+    --x-accent:       #38bdf8;  /* player color for text */
+    --o-fill:         #e11d48;  /* computer (O) square */
+    --o-accent:       #fb7185;  /* computer color for text */
+    --gold:           #fcd34d;  /* title, winning line, primary button */
+
+    --radius:         14px;     /* rounded corners on squares/buttons */
+}
+
+/* ---------- Page ----------
+   Dark background; flexbox centers the game in the window.
+   min-height (not height) lets the page scroll on short screens
+   such as a phone held sideways. */
+* {
+    box-sizing: border-box; /* padding is included in element widths */
+}
+
+html {
+    -webkit-text-size-adjust: 100%; /* stops phones from auto-enlarging text */
+}
+
+body {
+    margin: 0;
+    padding: 16px;
+    min-height: 100vh;
+    min-height: 100dvh;      /* accounts for mobile browser address bars */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, var(--bg) 60%);
+    background-color: var(--bg);
+}
+
+/* Anything with the "hidden" attribute (the Play Again button) stays hidden,
+   even though .btn sets its own display value. */
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- Main card holding everything ---------- */
+.container {
+    width: 100%;
+    max-width: 420px;        /* never wider than this, even on desktop */
+    padding: 24px;
+    text-align: center;
+    background-color: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- "Back to Games" link ---------- */
+.top-bar {
+    text-align: left;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;        /* big enough to tap comfortably */
+    padding: 6px 14px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;    /* pill shape */
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.back-link:hover {
+    color: var(--text);
+    background-color: var(--cell);
+}
+
+/* ---------- Title ---------- */
+h1 {
+    margin: 12px 0 18px;
+    color: var(--gold);
+    font-size: clamp(1.8rem, 8vw, 2.4rem); /* scales with screen width, within limits */
+    letter-spacing: 0.5px;
+}
+
+/* ---------- Scoreboard: three cards side by side ---------- */
+.scoreboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.score-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 6px;
+    background-color: var(--cell);
+    border-top: 3px solid var(--text-muted); /* colored strip on top of each card */
+    border-radius: 12px;
+}
+
+.score-label {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.score-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* Each card uses the same color as that side's squares. */
+.score-player   { border-top-color: var(--x-accent); }
+.score-player .score-value   { color: var(--x-accent); }
+
+.score-computer { border-top-color: var(--o-accent); }
+.score-computer .score-value { color: var(--o-accent); }
+
+/* ---------- Status message ("Your turn", "You win!", ...) ----------
+   min-height reserves space so the board doesn't jump around when the text changes. */
+.status {
+    min-height: 1.6em;
+    margin: 0 0 16px;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.status.win  { color: var(--gold); }
+.status.lose { color: var(--o-accent); }
+.status.tie  { color: var(--text); }
+
+/* ---------- Board ----------
+   A CSS grid with 3 equal columns. The board is as wide as the card
+   allows (up to 360px), so it shrinks automatically on small screens. */
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    padding: 10px;
+    background-color: var(--frame);
+    border: 1px solid var(--surface-border);
+    border-radius: 18px;
+}
+
+/* ---------- Individual squares ----------
+   The squares are <button> elements (so the keyboard works). The first few
+   lines below remove the browser's default button look. */
+.cell {
+    appearance: none;         /* remove the default button styling */
+    -webkit-appearance: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    aspect-ratio: 1 / 1;      /* always perfectly square, whatever the width */
+    min-width: 0;             /* lets the grid shrink squares on narrow screens */
+    display: flex;            /* centers the X / O inside the square */
+    justify-content: center;
+    align-items: center;
+    background-color: var(--cell);
+    color: #fff;
+    font-size: clamp(2.8rem, 15vw, 4.5rem); /* big letters that scale with the square */
+    font-weight: 800;
+    line-height: 1;
+    border-radius: var(--radius);
+    cursor: pointer;
+    user-select: none;                        /* prevents text selection on double-tap */
+    -webkit-tap-highlight-color: transparent; /* removes the gray flash on mobile taps */
+    touch-action: manipulation;               /* removes the double-tap-to-zoom delay */
+    transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+/* Taken squares: player = blue, computer = coral, white letters.
+   They also play a quick "pop" when the letter appears. */
+.cell.player-selected {
+    background-color: var(--x-fill);
+    cursor: default;
+    animation: pop 0.25s ease-out;
+}
+
+.cell.computer-selected {
+    background-color: var(--o-fill);
+    cursor: default;
+    animation: pop 0.25s ease-out;
+}
+
+/* The three squares that made the winning line glow gold and gently pulse. */
+.cell.winning {
+    box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(252, 211, 77, 0.55);
+    animation: pop 0.25s ease-out, win-pulse 1.2s ease-in-out 0.25s infinite;
+}
+
+/* While the board is locked (computer's turn or game over) nothing looks clickable. */
+.board.locked .cell {
+    cursor: default;
+}
+
+/* Hover effect: ONLY on empty squares, only while the board is unlocked,
+   and only on devices with a real mouse (so phones don't get "stuck" hover). */
+@media (hover: hover) {
+    .board:not(.locked) .cell:not(.player-selected):not(.computer-selected):hover {
+        background-color: var(--cell-hover);
+        transform: scale(1.04);
+    }
+}
+
+/* Keyboard focus: a white outline shows which square is selected.
+   (:focus-visible means it appears for keyboard use but not after a mouse click or tap.) */
+.cell:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
+}
+
+/* Press feedback for taps on empty squares (works on touch and mouse). */
+.board:not(.locked) .cell:not(.player-selected):not(.computer-selected):active {
+    transform: scale(0.96);
+}
+
+/* ---------- Animations ---------- */
+@keyframes pop {
+    0%   { transform: scale(0.6); }
+    70%  { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@keyframes win-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.05); }
+}
+
+/* Respect people who have "reduce motion" turned on in their device settings. */
+@media (prefers-reduced-motion: reduce) {
+    .cell,
+    .cell.player-selected,
+    .cell.computer-selected,
+    .cell.winning {
+        animation: none;
+        transition: none;
+    }
+}
+
+/* ---------- Buttons ---------- */
+.controls {
+    display: flex;
+    flex-wrap: wrap;          /* buttons drop to a new line if there isn't room */
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.btn {
+    min-height: 44px;         /* recommended minimum tap-target size */
+    padding: 10px 22px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;      /* keep labels like "Reset Scores" on one line */
+    border: 1px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn:active {
+    transform: scale(0.97);   /* small "press" effect */
+}
+
+/* Main action (Play Again): solid gold */
+.btn-primary {
+    background-color: var(--gold);
+    color: #1e293b;
+}
+
+.btn-primary:hover {
+    background-color: #fde68a;
+}
+
+/* Secondary action (Reset Scores): outlined */
+.btn-secondary {
+    background-color: transparent;
+    color: var(--text);
+    border-color: var(--surface-border);
+}
+
+.btn-secondary:hover {
+    background-color: var(--cell-hover);
+}
+
+/* Visible outline when navigating with a keyboard. */
+.btn:focus-visible,
+.back-link:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* =====================================================================
+   RESPONSIVE BREAKPOINTS
+   ===================================================================== */
+
+/* Tablets and smaller (768px and below) */
+@media screen and (max-width: 768px) {
+    .container {
+        padding: 20px;
+    }
+}
+
+/* Phones (480px and below) */
+@media screen and (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .scoreboard {
+        gap: 8px;
+    }
+
+    .score-value {
+        font-size: 1.5rem;
+    }
+
+    .board {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    /* Buttons share the row equally so they're easy to tap with a thumb. */
+    .btn {
+        flex: 1;
+        padding: 10px 12px;
+    }
+}
+
+/* Very small phones (360px and below, e.g. older/compact devices) */
+@media screen and (max-width: 360px) {
+    .score-label {
+        font-size: 0.65rem;
+    }
+
+    .status {
+        font-size: 1rem;
+    }
+
+    /* Slightly smaller buttons so both still fit side by side. */
+    .btn {
+        font-size: 0.9rem;
+        padding: 10px 8px;
+    }
+}
+
+/* Short screens (e.g. small phones, or a phone held sideways):
+   tighten the vertical spacing so more of the game fits without scrolling. */
+@media screen and (max-height: 640px) {
+    .container {
+        padding-top: 12px;
+        padding-bottom: 14px;
+    }
+
+    h1 {
+        margin: 4px 0 10px;
+        font-size: 1.6rem;
+    }
+
+    .scoreboard {
+        margin-bottom: 10px;
+    }
+
+    .status {
+        margin-bottom: 10px;
+    }
+
+    .controls {
+        margin-top: 14px;
+    }
+}

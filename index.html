@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Makes the page scale correctly on phones (no zooming out to a desktop-sized page) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Colors the browser's address bar on mobile to match the page background -->
+        <title>Tic Tac Toe | DevinLeeTech</title>
+    <!-- All styling lives in style.css -->
+    <link rel="stylesheet" href="style.css">
+<!-- SEO:START (written by tools/update-seo.py - do not edit by hand; change the PAGES table in that script instead) -->
+<meta name="description" content="Play Tic Tac Toe against the computer in your browser. Take turns placing X and O and try to get three in a row.">
+<link rel="canonical" href="https://devinleetech.com/games/tic-tac-toe/">
+<meta property="og:site_name" content="DevinLeeTech">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tic Tac Toe | DevinLeeTech">
+<meta property="og:description" content="Play Tic Tac Toe against the computer in your browser. Take turns placing X and O and try to get three in a row.">
+<meta property="og:url" content="https://devinleetech.com/games/tic-tac-toe/">
+<meta property="og:image" content="https://devinleetech.com/images/social/games-tic-tac-toe.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tic Tac Toe">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tic Tac Toe | DevinLeeTech">
+<meta name="twitter:description" content="Play Tic Tac Toe against the computer in your browser. Take turns placing X and O and try to get three in a row.">
+<meta name="twitter:image" content="https://devinleetech.com/images/social/games-tic-tac-toe.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#070b14">
+<!-- SEO:END -->
+</head>
+<body>
+    <!-- Main card that holds everything and is centered on the page -->
+    <div class="container">
+
+        <!-- Link back to the site's Games page ("../../" = up two folders) -->
+        <div class="top-bar">
+            <a class="back-link" href="../../games.html">&larr; Back to Games</a>
+        </div>
+
+        <h1>Tic Tac Toe</h1>
+
+        <!-- Scoreboard: three cards side by side.
+             script.js updates the numbers using the ids on the <span>s. -->
+        <div class="scoreboard">
+            <div class="score-card score-player">
+                <span class="score-label">Player</span>
+                <span class="score-value" id="playerScore">0</span>
+            </div>
+            <div class="score-card score-ties">
+                <span class="score-label">Ties</span>
+                <span class="score-value" id="ties">0</span>
+            </div>
+            <div class="score-card score-computer">
+                <span class="score-label">Computer</span>
+                <span class="score-value" id="computerScore">0</span>
+            </div>
+        </div>
+
+        <!-- Status message ("Your turn", "You win!", etc.).
+             aria-live makes screen readers announce changes automatically. -->
+        <p class="status" id="status" aria-live="polite">Your turn</p>
+
+        <!-- The 3x3 board. Cells are numbered 0-8, left to right, top to bottom.
+             script.js finds each one by its id (cell0 ... cell8).
+             The cells are real <button>s so they work with a keyboard and screen readers:
+             Tab moves onto the board, arrow keys move between squares, and
+             Enter or Space places a mark. Only cell0 has tabindex="0" at the start;
+             the rest are -1 so Tab doesn't have to step through all nine squares
+             (script.js moves the "0" to whichever square was last selected).
+             script.js also fills in each square's aria-label (e.g. "Row 1, column 2, empty"). -->
+        <div class="board" id="board" role="group" aria-label="Tic Tac Toe board">
+            <button type="button" class="cell" id="cell0" tabindex="0"></button>
+            <button type="button" class="cell" id="cell1" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell2" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell3" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell4" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell5" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell6" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell7" tabindex="-1"></button>
+            <button type="button" class="cell" id="cell8" tabindex="-1"></button>
+        </div>
+
+        <div class="controls">
+            <!-- Only shown after a game ends. Starts a new game but KEEPS the scores. -->
+            <button class="btn btn-primary" id="playAgainBtn" hidden>Play Again</button>
+            <!-- Clears the board AND sets all scores back to 0 -->
+            <button class="btn btn-secondary" id="resetBtn">Reset Scores</button>
+        </div>
+    </div>
+
+    <!-- Game logic (loaded last so the page elements above already exist) -->
+    <script src="script.js"></script>
+</body>
+</html>
